@@ -25,24 +25,38 @@ async function getUserFavIds(userId) {
   }
 }
 
+// Helper: Escape special regex characters to prevent regex crashes
+function escapeRegex(text) {
+  return String(text || "").replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
+}
+
 // 1. GET INDEX / HOMEPAGE
 exports.getIndex = async (req, res, next) => {
   try {
-    const activeCategory = req.query.category || "All";
+    const activeCategory = (req.query.category || "All").trim();
     const searchQuery = (req.query.search || "").trim();
     const maxPrice = req.query.maxPrice ? Number(req.query.maxPrice) : null;
 
-    let filter = {};
+    let filter = {
+      isBanned: { $ne: true }
+    };
+
     if (activeCategory && activeCategory !== "All") {
-      filter.category = activeCategory;
+      filter.category = { $regex: new RegExp(`^${escapeRegex(activeCategory)}$`, "i") };
     }
+
     if (searchQuery) {
+      const escaped = escapeRegex(searchQuery);
       filter.$or = [
-        { houseName: { $regex: searchQuery, $options: "i" } },
-        { location: { $regex: searchQuery, $options: "i" } }
+        { houseName: { $regex: escaped, $options: "i" } },
+        { location: { $regex: escaped, $options: "i" } },
+        { category: { $regex: escaped, $options: "i" } },
+        { description: { $regex: escaped, $options: "i" } },
+        { hostName: { $regex: escaped, $options: "i" } }
       ];
     }
-    if (maxPrice && !isNaN(maxPrice)) {
+
+    if (maxPrice && !isNaN(maxPrice) && maxPrice > 0) {
       filter.price = { $lte: maxPrice };
     }
 
@@ -86,18 +100,31 @@ exports.getIndex = async (req, res, next) => {
 // 2. GET ALL HOMES / HOME-LIST
 exports.getHomes = async (req, res, next) => {
   try {
-    const activeCategory = req.query.category || "All";
+    const activeCategory = (req.query.category || "All").trim();
     const searchQuery = (req.query.search || "").trim();
+    const maxPrice = req.query.maxPrice ? Number(req.query.maxPrice) : null;
 
-    let filter = {};
+    let filter = {
+      isBanned: { $ne: true }
+    };
+
     if (activeCategory && activeCategory !== "All") {
-      filter.category = activeCategory;
+      filter.category = { $regex: new RegExp(`^${escapeRegex(activeCategory)}$`, "i") };
     }
+
     if (searchQuery) {
+      const escaped = escapeRegex(searchQuery);
       filter.$or = [
-        { houseName: { $regex: searchQuery, $options: "i" } },
-        { location: { $regex: searchQuery, $options: "i" } }
+        { houseName: { $regex: escaped, $options: "i" } },
+        { location: { $regex: escaped, $options: "i" } },
+        { category: { $regex: escaped, $options: "i" } },
+        { description: { $regex: escaped, $options: "i" } },
+        { hostName: { $regex: escaped, $options: "i" } }
       ];
+    }
+
+    if (maxPrice && !isNaN(maxPrice) && maxPrice > 0) {
+      filter.price = { $lte: maxPrice };
     }
 
     const registerHomes = await Home.find(filter).sort({ createdAt: -1 });
@@ -110,6 +137,7 @@ exports.getHomes = async (req, res, next) => {
         favIds,
         activeCategory,
         searchQuery,
+        maxPrice: maxPrice || "",
         isLoggedIn: Boolean(req.isLoggedIn),
         user: req.session.user || null
       });
@@ -1068,7 +1096,9 @@ exports.getVerifySession = async (req, res, next) => {
     let session = null;
     if (stripe && sessionId.startsWith("cs_") && !sessionId.startsWith("cs_sim_")) {
       try {
-        session = await stripe.checkout.sessions.retrieve(sessionId);
+        session = await stripe.checkout.sessions.retrieve(sessionId, {
+          expand: ["payment_intent"]
+        });
       } catch (err) {
         console.warn("Could not retrieve Stripe session directly:", err.message);
       }

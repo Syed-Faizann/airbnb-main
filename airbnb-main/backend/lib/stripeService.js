@@ -69,9 +69,21 @@ async function createCheckoutSession({
   // Check if live Stripe call is possible
   if (stripe) {
     try {
+      // Validate image URLs: Stripe requires publicly accessible HTTP/HTTPS URLs.
+      // Local relative paths (e.g. /uploads/...) or localhost will cause Stripe to reject with "Not a valid URL".
+      const stripeImages = [];
+      if (home && home.photoUrl && typeof home.photoUrl === "string") {
+        const trimmed = home.photoUrl.trim();
+        if ((trimmed.startsWith("https://") || trimmed.startsWith("http://")) &&
+            !trimmed.includes("localhost") &&
+            !trimmed.includes("127.0.0.1")) {
+          stripeImages.push(trimmed);
+        }
+      }
+
       const sessionParams = {
         mode: "payment",
-        customer_email: guestUser.email,
+        customer_email: guestUser ? guestUser.email : undefined,
         line_items: [
           {
             price_data: {
@@ -79,7 +91,7 @@ async function createCheckoutSession({
               product_data: {
                 name: `${home.houseName} (${nights} ${nights === 1 ? "night" : "nights"})`,
                 description: `Stay in ${home.location} · Reserved for ${guests} guests`,
-                images: home.photoUrl ? [home.photoUrl] : []
+                ...(stripeImages.length > 0 ? { images: stripeImages } : {})
               },
               unit_amount: Math.round(split.basePrice * 100) // cents
             },
@@ -99,7 +111,7 @@ async function createCheckoutSession({
         ],
         metadata: {
           homeId: home._id.toString(),
-          guestId: guestUser._id.toString(),
+          guestId: guestUser ? guestUser._id.toString() : "",
           hostId: hostUser ? hostUser._id.toString() : (home.host ? home.host.toString() : ""),
           checkIn: sDateStr,
           checkOut: eDateStr,
@@ -128,11 +140,27 @@ async function createCheckoutSession({
         };
       }
 
-      const session = await stripe.checkout.sessions.create(sessionParams);
-      const paymentIntentId = session.payment_intent ? (typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent.id) : `pi_${Date.now()}`;
+      let session;
+      try {
+        session = await stripe.checkout.sessions.create(sessionParams);
+      } catch (createErr) {
+        // If transfer_data failed (e.g. host test account not fully onboarded), retry as standard platform charge
+        if (sessionParams.payment_intent_data && (createErr.message.toLowerCase().includes("transfer") || createErr.message.toLowerCase().includes("destination"))) {
+          console.warn("Retrying Stripe Checkout without transfer_data:", createErr.message);
+          delete sessionParams.payment_intent_data;
+          session = await stripe.checkout.sessions.create(sessionParams);
+        } else {
+          throw createErr;
+        }
+      }
+
+      const paymentIntentId = session.payment_intent
+        ? (typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent.id)
+        : `pi_${session.id.slice(-10)}`;
+
       return {
         success: true,
-        url: session.url,
+        url: session.url, // Real Stripe Hosted Checkout URL (https://checkout.stripe.com/...)
         sessionId: session.id,
         paymentIntentId,
         stripeDashboardUrl: `https://dashboard.stripe.com/test/payments/${paymentIntentId}`,
@@ -144,7 +172,9 @@ async function createCheckoutSession({
         split
       };
     } catch (err) {
-      console.warn("Stripe Checkout Session live creation notice (falling back to Stripe Hosted Checkout view):", err.message);
+      console.error("Stripe Checkout Session live creation error:", err.message);
+      // If Stripe key is configured, do not silently send user to dummy fake checkout; inform them of the real Stripe error
+      throw new Error(`Stripe Checkout Session failed: ${err.message}`);
     }
   }
 

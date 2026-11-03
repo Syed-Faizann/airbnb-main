@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import CategoryBar from "../components/CategoryBar";
 import HomeCard from "../components/HomeCard";
@@ -35,12 +35,14 @@ export default function HomePage() {
   const [homes, setHomes] = useState([]);
   const [favIds, setFavIds] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
 
-  // Search state
+  // Search state derived from URL
   const activeCategory = searchParams.get("category") || "All";
   const searchQuery = searchParams.get("search") || "";
   const maxPrice = searchParams.get("maxPrice") || "";
 
+  // Local input state for the interactive widget
   const [destinationInput, setDestinationInput] = useState(searchQuery);
   const [priceInput, setPriceInput] = useState(maxPrice);
   const [selectedCat, setSelectedCat] = useState(activeCategory);
@@ -69,17 +71,20 @@ export default function HomePage() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const [fetchError, setFetchError] = useState(false);
-
-  // Fetch homes from backend
-  const fetchHomes = async () => {
+  // Fetch homes from backend with optional explicit filter overrides
+  const fetchHomes = useCallback(async (filters = null) => {
     setLoading(true);
     setFetchError(false);
+
+    const cat = filters?.category !== undefined ? filters.category : (searchParams.get("category") || "All");
+    const search = filters?.search !== undefined ? filters.search : (searchParams.get("search") || "");
+    const price = filters?.maxPrice !== undefined ? filters.maxPrice : (searchParams.get("maxPrice") || "");
+
     try {
       const data = await homeService.getHomes({
-        category: activeCategory,
-        search: searchQuery,
-        maxPrice: maxPrice
+        category: cat,
+        search: search,
+        maxPrice: price
       });
       const rawList = data.registerHomes || [];
       const uniqueList = Array.from(new Map(rawList.map((h) => [h._id, h])).values());
@@ -91,42 +96,73 @@ export default function HomePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchParams]);
 
+  // Keep local inputs synchronized when URL params change
   useEffect(() => {
     fetchHomes();
     setDestinationInput(searchQuery);
     setPriceInput(maxPrice);
     setSelectedCat(activeCategory);
-  }, [searchParams]);
+  }, [searchParams, fetchHomes, searchQuery, maxPrice, activeCategory]);
+
+  // Unified filter execution helper
+  const executeSearch = (catVal, searchVal, priceVal, shouldScroll = true) => {
+    const finalCat = catVal !== undefined ? catVal : selectedCat;
+    const finalSearch = searchVal !== undefined ? searchVal : destinationInput;
+    const finalPrice = priceVal !== undefined ? priceVal : priceInput;
+
+    const params = new URLSearchParams();
+    if (finalCat && finalCat !== "All") params.set("category", finalCat);
+    if (finalSearch && finalSearch.trim()) params.set("search", finalSearch.trim());
+    if (finalPrice && String(finalPrice).trim()) params.set("maxPrice", String(finalPrice).trim());
+
+    setSearchParams(params);
+    fetchHomes({
+      category: finalCat,
+      search: finalSearch.trim(),
+      maxPrice: String(finalPrice).trim()
+    });
+
+    setCatDropdownOpen(false);
+    setPriceDropdownOpen(false);
+
+    if (shouldScroll) {
+      setTimeout(() => {
+        const exploreEl = document.getElementById("explore-stays");
+        if (exploreEl) {
+          exploreEl.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 50);
+    }
+  };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    const params = new URLSearchParams();
-    if (selectedCat && selectedCat !== "All") params.set("category", selectedCat);
-    if (destinationInput.trim()) params.set("search", destinationInput.trim());
-    if (priceInput) params.set("maxPrice", priceInput);
-    setSearchParams(params);
-    setCatDropdownOpen(false);
-    setPriceDropdownOpen(false);
+    executeSearch(selectedCat, destinationInput, priceInput, true);
   };
 
-  const handleCategoryChipClick = (catId) => {
+  const handleCategorySelect = (catId) => {
     setSelectedCat(catId);
-    const params = new URLSearchParams(searchParams);
-    if (catId && catId !== "All") {
-      params.set("category", catId);
-    } else {
-      params.delete("category");
-    }
-    setSearchParams(params);
+    executeSearch(catId, destinationInput, priceInput, true);
+  };
+
+  const handlePriceSelect = (val) => {
+    setPriceInput(val);
+    executeSearch(selectedCat, destinationInput, val, true);
   };
 
   const handleQuickDestination = (city) => {
     setDestinationInput(city);
-    const params = new URLSearchParams(searchParams);
-    params.set("search", city);
-    setSearchParams(params);
+    executeSearch(selectedCat, city, priceInput, true);
+  };
+
+  const handleResetFilters = () => {
+    setSelectedCat("All");
+    setDestinationInput("");
+    setPriceInput("");
+    setSearchParams({});
+    fetchHomes({ category: "All", search: "", maxPrice: "" });
   };
 
   const handleToggleFav = async (homeId) => {
@@ -160,12 +196,18 @@ export default function HomePage() {
     );
   };
 
+  const hasActiveFilters = Boolean(
+    (activeCategory && activeCategory !== "All") ||
+    searchQuery.trim() ||
+    maxPrice
+  );
+
   return (
     <>
       {/* Categories Bar */}
       <CategoryBar
         activeCategory={activeCategory}
-        onSelectCategory={handleCategoryChipClick}
+        onSelectCategory={handleCategorySelect}
       />
 
       {/* Hero & Search Section */}
@@ -188,14 +230,39 @@ export default function HomePage() {
                 </span>
                 <span>Destination</span>
               </label>
-              <input
-                type="text"
-                value={destinationInput}
-                onChange={(e) => setDestinationInput(e.target.value)}
-                placeholder="Where are you going?"
-                className="search-field-input"
-                autoComplete="off"
-              />
+              <div style={{ display: "flex", alignItems: "center", position: "relative", width: "100%" }}>
+                <input
+                  type="text"
+                  value={destinationInput}
+                  onChange={(e) => setDestinationInput(e.target.value)}
+                  placeholder="Where are you going?"
+                  className="search-field-input"
+                  autoComplete="off"
+                  style={{ width: "100%", paddingRight: destinationInput ? "24px" : "0" }}
+                />
+                {destinationInput && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDestinationInput("");
+                      executeSearch(selectedCat, "", priceInput, false);
+                    }}
+                    title="Clear destination"
+                    style={{
+                      position: "absolute",
+                      right: "0",
+                      background: "transparent",
+                      border: "none",
+                      color: "#94A3B8",
+                      cursor: "pointer",
+                      fontSize: "13px",
+                      padding: "4px"
+                    }}
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="search-field-divider"></div>
@@ -204,13 +271,13 @@ export default function HomePage() {
             <div
               className={`search-field-group ${catDropdownOpen ? "is-open" : ""}`}
               ref={catRef}
-              style={{ zIndex: catDropdownOpen ? 100 : undefined }}
+              style={{ zIndex: catDropdownOpen ? 100 : undefined, cursor: "pointer" }}
               onClick={() => {
                 setPriceDropdownOpen(false);
                 setCatDropdownOpen(!catDropdownOpen);
               }}
             >
-              <label className="search-field-label">
+              <label className="search-field-label" style={{ pointerEvents: "none" }}>
                 <span className="field-label-badge property">
                   <i className="fa-solid fa-house"></i>
                 </span>
@@ -234,10 +301,7 @@ export default function HomePage() {
                       <div
                         key={key}
                         className={`search-dropdown-item ${isSelected ? "active" : ""}`}
-                        onClick={() => {
-                          setSelectedCat(key);
-                          setCatDropdownOpen(false);
-                        }}
+                        onClick={() => handleCategorySelect(key)}
                       >
                         <div className="search-item-left">
                           <i
@@ -277,13 +341,13 @@ export default function HomePage() {
             <div
               className={`search-field-group ${priceDropdownOpen ? "is-open" : ""}`}
               ref={priceRef}
-              style={{ zIndex: priceDropdownOpen ? 100 : undefined }}
+              style={{ zIndex: priceDropdownOpen ? 100 : undefined, cursor: "pointer" }}
               onClick={() => {
                 setCatDropdownOpen(false);
                 setPriceDropdownOpen(!priceDropdownOpen);
               }}
             >
-              <label className="search-field-label">
+              <label className="search-field-label" style={{ pointerEvents: "none" }}>
                 <span className="field-label-badge price">
                   <i className="fa-solid fa-dollar-sign"></i>
                 </span>
@@ -291,8 +355,8 @@ export default function HomePage() {
               </label>
 
               <div className={`search-dropdown-wrapper ${priceDropdownOpen ? "open" : ""}`}>
-                <div className="search-dropdown-trigger">
-                  <div className="price-input-row">
+                <div className="search-dropdown-trigger" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <div className="price-input-row" style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                     <input
                       type="number"
                       value={priceInput}
@@ -301,7 +365,34 @@ export default function HomePage() {
                       className="search-field-input"
                       min="0"
                       onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          executeSearch(selectedCat, destinationInput, e.target.value, true);
+                        }
+                      }}
                     />
+                    {priceInput && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPriceInput("");
+                          executeSearch(selectedCat, destinationInput, "", false);
+                        }}
+                        title="Clear price limit"
+                        style={{
+                          background: "transparent",
+                          border: "none",
+                          color: "#94A3B8",
+                          cursor: "pointer",
+                          fontSize: "13px",
+                          padding: "2px 4px"
+                        }}
+                      >
+                        <i className="fa-solid fa-xmark"></i>
+                      </button>
+                    )}
                   </div>
                   <i className="fa-solid fa-chevron-down search-dropdown-arrow"></i>
                 </div>
@@ -317,10 +408,7 @@ export default function HomePage() {
                       <div
                         key={preset.val}
                         className={`search-dropdown-item ${isSelected ? "active" : ""}`}
-                        onClick={() => {
-                          setPriceInput(preset.val);
-                          setPriceDropdownOpen(false);
-                        }}
+                        onClick={() => handlePriceSelect(preset.val)}
                       >
                         <div className="search-item-left">
                           <i className={preset.icon}></i>
@@ -334,7 +422,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <button type="submit" className="hero-search-submit">
+            <button type="submit" className="hero-search-submit" title="Search available stays">
               <i className="fa-solid fa-magnifying-glass"></i>
               <span>Search Stays</span>
             </button>
@@ -369,6 +457,130 @@ export default function HomePage() {
 
       {/* Main Listings Showcase */}
       <main id="explore-stays" className="airbnb-main-container">
+        {/* Active Filters Pill Bar */}
+        {hasActiveFilters && (
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "8px",
+            background: "#F8FAFC",
+            border: "1px solid #E2E8F0",
+            padding: "10px 16px",
+            borderRadius: "12px",
+            marginBottom: "20px"
+          }}>
+            <span style={{ fontSize: "12px", fontWeight: "700", color: "#64748B", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+              Active Filters:
+            </span>
+
+            {activeCategory && activeCategory !== "All" && (
+              <span style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                background: "#FFFFFF",
+                border: "1px solid #CBD5E1",
+                padding: "3px 10px",
+                borderRadius: "9999px",
+                fontSize: "12px",
+                fontWeight: "600",
+                color: "#1E293B"
+              }}>
+                <i className="fa-solid fa-house text-rose-500"></i>
+                <span>{activeCategory}</span>
+                <button
+                  type="button"
+                  onClick={() => handleCategorySelect("All")}
+                  style={{ background: "none", border: "none", color: "#94A3B8", cursor: "pointer", padding: "0 2px" }}
+                  title="Remove category filter"
+                >
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+              </span>
+            )}
+
+            {searchQuery && (
+              <span style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                background: "#FFFFFF",
+                border: "1px solid #CBD5E1",
+                padding: "3px 10px",
+                borderRadius: "9999px",
+                fontSize: "12px",
+                fontWeight: "600",
+                color: "#1E293B"
+              }}>
+                <i className="fa-solid fa-location-dot text-rose-500"></i>
+                <span>"{searchQuery}"</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDestinationInput("");
+                    executeSearch(selectedCat, "", priceInput, false);
+                  }}
+                  style={{ background: "none", border: "none", color: "#94A3B8", cursor: "pointer", padding: "0 2px" }}
+                  title="Remove search query"
+                >
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+              </span>
+            )}
+
+            {maxPrice && (
+              <span style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                background: "#FFFFFF",
+                border: "1px solid #CBD5E1",
+                padding: "3px 10px",
+                borderRadius: "9999px",
+                fontSize: "12px",
+                fontWeight: "600",
+                color: "#1E293B"
+              }}>
+                <i className="fa-solid fa-dollar-sign text-emerald-600"></i>
+                <span>Under ${maxPrice}/night</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPriceInput("");
+                    executeSearch(selectedCat, destinationInput, "", false);
+                  }}
+                  style={{ background: "none", border: "none", color: "#94A3B8", cursor: "pointer", padding: "0 2px" }}
+                  title="Remove price limit"
+                >
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              style={{
+                marginLeft: "auto",
+                background: "transparent",
+                border: "none",
+                color: "#E11D48",
+                fontSize: "12px",
+                fontWeight: "700",
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px",
+                padding: "4px 8px"
+              }}
+            >
+              <i className="fa-solid fa-rotate-left"></i>
+              <span>Reset all</span>
+            </button>
+          </div>
+        )}
+
         {/* Section Header & Filter Stats */}
         <div className="section-header-bar">
           <div>
@@ -385,7 +597,7 @@ export default function HomePage() {
           <div className="section-header-actions">
             <span className="section-count-badge">
               <i className="fa-solid fa-house-chimney text-rose-500 mr-1"></i>
-              {homes.length} Stays Available
+              {homes.length} {homes.length === 1 ? "Stay" : "Stays"} Available
             </span>
 
             {isLoggedIn && user && user.userType === "host" && (
@@ -413,7 +625,7 @@ export default function HomePage() {
                 type="button"
                 className="btn-card-reserve"
                 style={{ padding: "12px 24px", fontSize: "0.9rem" }}
-                onClick={fetchHomes}
+                onClick={() => fetchHomes()}
               >
                 <i className="fa-solid fa-arrow-rotate-right mr-2"></i> Retry Loading Listings
               </button>
@@ -426,27 +638,28 @@ export default function HomePage() {
             </div>
             <h3 className="empty-state-title">No listings found</h3>
             <p className="empty-state-desc">
-              {searchQuery || activeCategory !== "All"
-                ? "We couldn't find any stays matching your current filters. Try resetting the search or category filters."
+              {hasActiveFilters
+                ? "We couldn't find any stays matching your current filters. Try resetting the search or choosing a different property style."
                 : "There are no homes posted yet. Become the first host to share your space!"}
             </p>
             <div className="flex items-center justify-center gap-4 flex-wrap">
-              <Link
-                to={!isLoggedIn ? "/login?redirect=%2Fhost%2FaddHome&mode=host" : "/host/addHome"}
-                className="btn-card-reserve"
-                style={{ padding: "12px 24px", fontSize: "0.9rem" }}
-              >
-                <i className="fa-solid fa-plus mr-2"></i> Post your Flat / Home
-              </Link>
-              {(searchQuery || activeCategory !== "All" || maxPrice) && (
+              {hasActiveFilters ? (
                 <button
                   type="button"
-                  className="btn-card-details"
+                  className="btn-card-reserve"
                   style={{ padding: "12px 24px", fontSize: "0.9rem" }}
-                  onClick={() => setSearchParams({})}
+                  onClick={handleResetFilters}
                 >
-                  <i className="fa-solid fa-arrow-rotate-left mr-2"></i> Reset All Filters
+                  <i className="fa-solid fa-rotate-left mr-2"></i> Show All Available Stays
                 </button>
+              ) : (
+                <Link
+                  to={!isLoggedIn ? "/login?redirect=%2Fhost%2FaddHome&mode=host" : "/host/addHome"}
+                  className="btn-card-reserve"
+                  style={{ padding: "12px 24px", fontSize: "0.9rem" }}
+                >
+                  <i className="fa-solid fa-plus mr-2"></i> Post your Flat / Home
+                </Link>
               )}
             </div>
           </div>

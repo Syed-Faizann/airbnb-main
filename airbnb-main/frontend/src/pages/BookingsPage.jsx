@@ -555,26 +555,6 @@ export default function BookingsPage() {
                               ${booking.basePrice} stay + ${booking.guestFee} fee (14%)
                             </span>
                           ) : null}
-
-                          <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "4px" }}>
-                            <div className="card-badge-chip" style={{ padding: "2px 6px", fontSize: "0.72rem" }}>
-                              <i className={`card-brand-icon ${(booking.cardBrand || "Visa").toLowerCase() === "mastercard" ? "fa-brands fa-cc-mastercard text-orange-600" : "fa-brands fa-cc-visa text-blue-600"}`}></i>
-                              <span className="card-last4">&bull;&bull;&bull;&bull; {booking.cardLast4 || "4242"}</span>
-                            </div>
-
-                            {(booking.stripeDashboardUrl || booking.stripeReceiptUrl) && (
-                              <a
-                                href={booking.stripeDashboardUrl || booking.stripeReceiptUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn-stripe-portal"
-                                style={{ padding: "3px 8px", fontSize: "0.7rem", background: "#F1F5F9", color: "#334155", borderColor: "#CBD5E1" }}
-                                title="View transaction receipt"
-                              >
-                                <i className="fa-solid fa-receipt text-slate-500 mr-1"></i> Receipt ↗
-                              </a>
-                            )}
-                          </div>
                         </>
                       )}
                     </div>

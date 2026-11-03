@@ -96,60 +96,6 @@ app.use(errorController.notFound);
 connectDB().then(async () => {
   console.log("Connect to Mongo");
 
-  // Purge any leftover demo/sample stays from MongoDB
-  try {
-    const Home = require("./models/home");
-    const User = require("./models/user");
-    const fs = require("fs");
-
-    const demoFilter = {
-      $or: [
-        { hostName: { $regex: "HostSam", $options: "i" } },
-        { houseName: { $in: [
-          "Penthouse Suite with Marina View",
-          "Skyline Glass Penthouse & Rooftop Terrace",
-          "Villa Azure — Luxury Oceanfront Cliff Flat",
-          "Nordic Minimalist Loft in Historic Center",
-          "Alpine Pine Horizon Chalet & Hot Tub",
-          "The Bohemian Artist Atelier & Courtyard",
-          "Casa Palmera — Tropical Poolside Sanctuary",
-          "Kyoto Zen Garden Flat & Hinoki Bath",
-          "Villa Bellagio — Sunset Lakefront Flat",
-          "Canal View Penthouse & Private Gondola Pier",
-          "Glass Treehouse in Redwood Forest Sanctuary",
-          "Penthouse Loft with Skyline Terrace",
-          "Bamboo Eco Sanctuary & Jungle Infinity Pool",
-          "Historic Jordaan Canal House & Rose Garden",
-          "Villa Bellissima — Cliffside Sea Flat"
-        ]}},
-        { description: { $regex: "Cycladic|Manhattan skyline|Matterhorn|machiya|Gamla Stan|Tulum|Lake Como|Venetian|Jordaan|Positano|redwoods", $options: "i" } }
-      ]
-    };
-
-    const demoHomes = await Home.find(demoFilter);
-    if (demoHomes.length > 0) {
-      const demoIds = demoHomes.map(h => h._id);
-      const Booking = require("./models/booking");
-      await Home.deleteMany({ _id: { $in: demoIds } });
-      await Booking.deleteMany({ home: { $in: demoIds } });
-      await User.updateMany({}, {
-        $pull: {
-          favourites: { $in: demoIds },
-          bookings: { home: { $in: demoIds } }
-        }
-      });
-      console.log(`[Auto-Clean] Successfully removed ${demoIds.length} demo listings from database!`);
-    } else {
-      console.log("[Auto-Clean] No demo listings found in database.");
-    }
-
-    if (fs.existsSync("d:/Signup/scratch_remaining.json")) {
-      fs.unlinkSync("d:/Signup/scratch_remaining.json");
-    }
-  } catch (cleanErr) {
-    console.error("Error auto-cleaning demo homes:", cleanErr);
-  }
-
   app.listen(PORT, () => {
     console.log(`Server running on address http://localhost:${PORT}`);
   });
