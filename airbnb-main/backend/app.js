@@ -32,7 +32,10 @@ const { default: mongoose } = require("mongoose");
 const app = express();
 
 const PORT = process.env.PORT || 3000;
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
+const FRONTEND_URL = (process.env.FRONTEND_URL || "http://localhost:5173").replace(/\/$/, "");
+const isProd = process.env.NODE_ENV === "production";
+
+app.set("trust proxy", 1);
 
 // CORS configuration for React frontend
 app.use(cors({
@@ -60,15 +63,15 @@ const store = new MongoStore({
 app.use(express.urlencoded({ extended: true }));
 
 app.use(session({
-  secret: "Learning Express",
+  secret: process.env.SESSION_SECRET || "Learning Express",
   resave: false,
   saveUninitialized: false,
   store,
   cookie: {
     maxAge: 1000 * 60 * 60 * 24 * 7,
     httpOnly: true,
-    sameSite: "lax",
-    secure: false
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd
   }
 }));
 

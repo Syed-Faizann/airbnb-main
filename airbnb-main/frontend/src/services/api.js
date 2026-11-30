@@ -1,6 +1,7 @@
 // Base API service with automatic credentials handling for session cookies
 
-const BASE_URL = "/api";
+const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
+const BASE_URL = BACKEND_URL ? `${BACKEND_URL}/api` : "/api";
 
 class ApiError extends Error {
   constructor(message, status, data) {
