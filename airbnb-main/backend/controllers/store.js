@@ -79,7 +79,7 @@ exports.getIndex = async (req, res, next) => {
 
     res.render("store/index", {
       registerHomes,
-      pageTitle: "airbnb | Vacation Rentals, Cabins, Beach Flats & More",
+      pageTitle: "StayNest | Vacation Rentals, Cabins, Beach Flats & More",
       currentPage: "index",
       isLoggedIn: req.isLoggedIn,
       user: req.session.user,
@@ -145,7 +145,7 @@ exports.getHomes = async (req, res, next) => {
 
     res.render("store/home-list", {
       registerHomes,
-      pageTitle: "Explore Homes & Flats | airbnb",
+      pageTitle: "Explore Homes & Flats | StayNest",
       currentPage: "home",
       isLoggedIn: req.isLoggedIn,
       user: req.session.user,
@@ -204,7 +204,7 @@ exports.getHomeDetails = async (req, res, next) => {
     res.render("store/home-details", {
       home,
       existingBookings,
-      pageTitle: `${home.houseName} | airbnb`,
+      pageTitle: `${home.houseName} | StayNest`,
       currentPage: "home",
       isLoggedIn: req.isLoggedIn,
       user: req.session.user,
@@ -281,7 +281,7 @@ exports.getReserveHome = async (req, res, next) => {
     res.render("store/reserve", {
       home,
       existingBookings,
-      pageTitle: `Reserve ${home.houseName} | airbnb`,
+      pageTitle: `Reserve ${home.houseName} | StayNest`,
       currentPage: "home",
       isLoggedIn: req.isLoggedIn,
       user: req.session.user,
@@ -330,7 +330,7 @@ exports.getFavouriteList = async (req, res, next) => {
 
     res.render("store/favourite-list", {
       registerHomes: favHomes,
-      pageTitle: "Your Wishlists | airbnb",
+      pageTitle: "Your Wishlists | StayNest",
       currentPage: "favourite",
       isLoggedIn: req.isLoggedIn,
       user: req.session.user
@@ -463,7 +463,7 @@ exports.getBookings = async (req, res, next) => {
 
     res.render("store/bookings", {
       bookings,
-      pageTitle: "Your Trips & Reservations | airbnb",
+      pageTitle: "Your Trips & Reservations | StayNest",
       currentPage: "bookings",
       isLoggedIn: req.isLoggedIn,
       user: req.session.user,
@@ -589,11 +589,11 @@ exports.postBookHome = async (req, res, next) => {
       return res.redirect(`/home/${homeId}?error=${encodeURIComponent(msg)}`);
     }
 
-    // Calculate Airbnb Financial Split:
+    // Calculate StayNest Financial Split:
     // Nightly price: $100 × 3 nights = $300
     // Guest pays: $300 + 14% service fee ($42) = $342
     // Host receives: $300 − 3% ($9) = $291
-    // Airbnb (Super Admin) earns: $42 + $9 = $51 (17%)
+    // StayNest (Super Admin) earns: $42 + $9 = $51 (17%)
     const split = calculateSplit(home.price, nights);
     const totalPrice = split.totalAmount;
 
@@ -986,11 +986,11 @@ exports.clearDemoData = async (req, res, next) => {
   }
 };
 
-// 12. POST CREATE STRIPE CHECKOUT SESSION (With Airbnb Split Logic)
+// 12. POST CREATE STRIPE CHECKOUT SESSION (With StayNest Split Logic)
 // Nightly price: $100 × 3 nights = $300
 // Guest pays: $300 + 14% service fee ($42) = $342
 // Host receives: $300 − 3% ($9) = $291
-// Airbnb (Super Admin) earns: $42 + $9 = $51 (17%)
+// StayNest (Super Admin) earns: $42 + $9 = $51 (17%)
 exports.postCreateCheckoutSession = async (req, res, next) => {
   try {
     if (!req.session.user) {

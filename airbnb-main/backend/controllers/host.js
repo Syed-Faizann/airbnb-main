@@ -220,7 +220,7 @@ exports.getAddHome = (req, res, next) => {
   }
 
   res.render("host/edit-home", {
-    pageTitle: "Airbnb your home | Add Listing",
+    pageTitle: "List your home | Add Listing",
     currentPage: "addHome",
     editing: false,
     isLoggedIn: req.isLoggedIn,
@@ -265,7 +265,7 @@ exports.getEditHome = async (req, res, next) => {
       });
     }
     res.render("host/edit-home", {
-      pageTitle: `Edit ${home.houseName} | airbnb Host`,
+      pageTitle: `Edit ${home.houseName} | StayNest Host`,
       currentPage: "host-homes",
       editing: editing,
       isLoggedIn: req.isLoggedIn,
@@ -386,7 +386,7 @@ exports.postAddHome = async (req, res, next) => {
     }
 
     res.render("host/homeAdded", {
-      pageTitle: "Listing Published | airbnb Host",
+      pageTitle: "Listing Published | StayNest Host",
       currentPage: "addHome",
       home: home,
       isLoggedIn: req.isLoggedIn,

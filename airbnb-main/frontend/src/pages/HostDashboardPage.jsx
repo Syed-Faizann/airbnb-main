@@ -245,12 +245,12 @@ export default function HostDashboardPage({ initialTab }) {
         <aside className={`admin-sidebar ${mobileMenuOpen ? "open" : ""}`}>
           {/* Logo / Brand Header */}
           <div className="admin-brand-header">
-            <Link to="/" title="Go to Airbnb Homepage" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px", flex: 1, minWidth: 0 }}>
+            <Link to="/" title="Go to StayNest Homepage" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px", flex: 1, minWidth: 0 }}>
               <div className="admin-logo-icon">
-                <i className="fa-brands fa-airbnb"></i>
+                <i className="fa-solid fa-house-chimney"></i>
               </div>
               <div className="admin-brand-text">
-                <span className="brand-title">airbnb</span>
+                <span className="brand-title">staynest</span>
                 <span className="brand-badge" style={{ color: "#FDA4AF" }}>HOST OPERATIONS</span>
               </div>
             </Link>
@@ -397,7 +397,7 @@ export default function HostDashboardPage({ initialTab }) {
                 <i className={`fa-solid ${mobileMenuOpen ? "fa-xmark" : "fa-bars"}`}></i>
               </button>
               <div className="admin-mobile-brand">
-                <span className="brand-title">airbnb</span>
+                <span className="brand-title">staynest</span>
                 <span className="brand-badge" style={{ background: "#FFF1F2", color: "#E11D48", border: "1px solid #FECDD3" }}>
                   HOST
                 </span>
@@ -431,7 +431,7 @@ export default function HostDashboardPage({ initialTab }) {
 
             {/* Quick Actions & Profile */}
             <div className="admin-top-actions">
-              <Link to="/" className="admin-public-site-btn" title="View Airbnb Public Site">
+              <Link to="/" className="admin-public-site-btn" title="View StayNest Public Site">
                 <i className="fa-solid fa-arrow-up-right-from-square"></i>
                 <span>Live Site</span>
               </Link>
@@ -1110,7 +1110,7 @@ export default function HostDashboardPage({ initialTab }) {
 
                             <td>
                               <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#059669", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                                <i className="fa-solid fa-shield-halved"></i> AirCover
+                                <i className="fa-solid fa-shield-halved"></i> StayCover
                               </span>
                             </td>
                           </tr>
@@ -1179,7 +1179,7 @@ export default function HostDashboardPage({ initialTab }) {
                     </div>
                     <div className="metric-label-txt">Host Service Fee (3%)</div>
                     <div className="metric-sub-note" style={{ color: "#E11D48" }}>
-                      <i className="fa-brands fa-airbnb"></i> Platform Operating Fee
+                      <i className="fa-solid fa-house-chimney"></i> Platform Operating Fee
                     </div>
                   </div>
                 </div>
@@ -1217,7 +1217,7 @@ export default function HostDashboardPage({ initialTab }) {
                   </span>
                   <span style={{ color: "#94A3B8" }}>|</span>
                   <span className="revenue-step-pill admin">
-                    <i className="fa-brands fa-airbnb"></i> Airbnb Retains $51 (17%)
+                    <i className="fa-solid fa-house-chimney"></i> StayNest Retains $51 (17%)
                   </span>
                 </div>
                 <div style={{ fontSize: "0.78rem", color: "#059669", fontWeight: 700, display: "flex", alignItems: "center", gap: "6px" }}>

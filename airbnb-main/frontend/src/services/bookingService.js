@@ -12,7 +12,7 @@ export const bookingService = {
     return api.get(queryString ? `/reserve/${homeId}?${queryString}` : `/reserve/${homeId}`);
   },
 
-  // Create Stripe Checkout Session with full Airbnb split
+  // Create Stripe Checkout Session with full StayNest split
   createCheckoutSession: (payload) => {
     return api.post("/bookings/create-checkout-session", payload);
   },

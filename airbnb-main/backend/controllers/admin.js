@@ -44,7 +44,7 @@ exports.getAdminStats = async (req, res) => {
     // Gross volume: Total guest payments ($300 base + 14% guest fee = $342 per booking)
     const grossRevenue = confirmedBookingsList.reduce((acc, b) => acc + (Number(b.totalPrice) || 0), 0);
 
-    // Airbnb (Super Admin) Earnings: 17% platform commission (14% guest fee + 3% host fee = $51 per booking)
+    // StayNest (Super Admin) Earnings: 17% platform commission (14% guest fee + 3% host fee = $51 per booking)
     const platformFee = confirmedBookingsList.reduce((acc, b) => {
       if (b.platformFee !== undefined && b.platformFee > 0) return acc + b.platformFee;
       const base = b.basePrice || Math.round((Number(b.totalPrice) || 0) / 1.14);

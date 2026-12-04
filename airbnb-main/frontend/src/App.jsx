@@ -43,7 +43,7 @@ function AppContent() {
         backgroundColor: "#FFFFFF"
       }}
     >
-      {/* Sticky Airbnb Nav Header & Mobile Navigation - hidden on full-screen dashboard consoles */}
+      {/* Sticky StayNest Nav Header & Mobile Navigation - hidden on full-screen dashboard consoles */}
       {!isDashboardRoute && <Navbar />}
 
       {/* Main Router Content */}
@@ -90,7 +90,7 @@ function AppContent() {
         </Routes>
       </div>
 
-      {/* Global Airbnb Footer - hidden on full-screen dashboard consoles */}
+      {/* Global StayNest Footer - hidden on full-screen dashboard consoles */}
       {!isDashboardRoute && <Footer />}
     </div>
   );

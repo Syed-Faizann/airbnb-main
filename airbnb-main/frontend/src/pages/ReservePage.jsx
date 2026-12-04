@@ -23,7 +23,7 @@ export default function ReservePage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Dates state (Defaults to exactly 3 nights matching Airbnb standard)
+  // Dates state (Defaults to exactly 3 nights matching StayNest standard)
   const defaultCheckIn = new Date();
   defaultCheckIn.setDate(defaultCheckIn.getDate() + 1);
   const defaultCheckOut = new Date(defaultCheckIn);
@@ -98,11 +98,11 @@ export default function ReservePage() {
   const diffDays = Math.max(1, Math.round((outDate - inDate) / (1000 * 60 * 60 * 24)));
   const nightsCount = isNaN(diffDays) || diffDays <= 0 ? 1 : diffDays;
 
-  // Airbnb Booking Financial Split Calculations:
+  // StayNest Booking Financial Split Calculations:
   // Nightly price: $100 × 3 nights = $300
   // Guest pays: $300 + 14% service fee ($42) = $342
   // Host receives: $300 − 3% host fee ($9) = $291
-  // Airbnb (Super Admin) earns: $42 + $9 = $51 (17%)
+  // StayNest (Super Admin) earns: $42 + $9 = $51 (17%)
   const pricePerNight = home ? Number(home.price) || 150 : 150;
   const basePrice = Math.round(pricePerNight * nightsCount * 100) / 100;
   const guestFee = Math.round(basePrice * 0.14 * 100) / 100; // 14%
@@ -409,8 +409,8 @@ export default function ReservePage() {
               </div>
               <div className="checkout-price-row">
                 <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <span>Airbnb guest service fee (14%)</span>
-                  <i className="fa-solid fa-circle-info text-gray-400 text-xs" title="24/7 guest support and AirCover liability coverage"></i>
+                  <span>StayNest guest service fee (14%)</span>
+                  <i className="fa-solid fa-circle-info text-gray-400 text-xs" title="24/7 guest support and StayCover liability coverage"></i>
                 </span>
                 <span>${guestFee}</span>
               </div>
@@ -424,7 +424,7 @@ export default function ReservePage() {
             <div style={{ marginTop: "16px", padding: "14px 18px", background: "#F8FAFC", border: "1.5px solid #E2E8F0", borderRadius: "16px" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
                 <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "#0F172A", textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: "6px" }}>
-                  <i className="fa-solid fa-scale-balanced text-rose-500"></i> Airbnb Financial Split
+                  <i className="fa-solid fa-scale-balanced text-rose-500"></i> StayNest Financial Split
                 </span>
                 <span style={{ fontSize: "0.72rem", fontWeight: 800, background: "#F1F5F9", color: "#334155", padding: "2px 8px", borderRadius: "6px" }}>
                   Platform Split
@@ -441,14 +441,14 @@ export default function ReservePage() {
                   <strong>${hostPayout}</strong>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", color: "#E11D48" }}>
-                  <span>Airbnb Earns (14% guest + 3% host fee):</span>
+                  <span>StayNest Earns (14% guest + 3% host fee):</span>
                   <strong>${airbnbEarnings} (17%)</strong>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* AirCover Guarantee */}
+          {/* StayCover Guarantee */}
           <div className="checkout-guarantee-box">
             <i className="fa-solid fa-shield-halved text-rose-500 text-sm"></i>
             <span>

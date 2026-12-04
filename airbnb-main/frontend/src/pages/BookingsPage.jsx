@@ -279,7 +279,7 @@ export default function BookingsPage() {
               </div>
             </div>
             <span style={{ fontSize: "0.76rem", fontWeight: 800, background: "#FFFFFF", color: "#065F46", padding: "6px 14px", borderRadius: "9999px", border: "1px solid #A7F3D0", display: "inline-flex", alignItems: "center", gap: "5px" }}>
-              <i className="fa-solid fa-shield-halved text-emerald-600"></i> AirCover Protected
+              <i className="fa-solid fa-shield-halved text-emerald-600"></i> StayCover Protected
             </span>
           </div>
 
@@ -488,7 +488,7 @@ export default function BookingsPage() {
                             gap: "3px"
                           }}
                         >
-                          <i className="fa-solid fa-shield-halved text-emerald-600"></i> AirCover
+                          <i className="fa-solid fa-shield-halved text-emerald-600"></i> StayCover
                         </span>
                       </div>
 

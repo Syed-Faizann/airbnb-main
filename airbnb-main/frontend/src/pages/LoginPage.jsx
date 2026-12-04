@@ -82,7 +82,7 @@ export default function LoginPage() {
   return (
     <div className="auth-wrapper">
       <div className="auth-card">
-        {/* Airbnb Logo & Brand */}
+        {/* StayNest Logo & Brand */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", marginBottom: "24px" }}>
           <div
             style={{
@@ -98,10 +98,10 @@ export default function LoginPage() {
               boxShadow: "0 4px 14px rgba(255, 56, 92, 0.25)"
             }}
           >
-            <i className="fa-brands fa-airbnb"></i>
+            <i className="fa-solid fa-house-chimney"></i>
           </div>
           <span style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.03em" }}>
-            airbnb
+            staynest
           </span>
         </div>
 
@@ -228,7 +228,7 @@ export default function LoginPage() {
             className="btn-book-now text-sm py-3 mt-2"
             style={{ width: "100%", padding: "12px 20px", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}
           >
-            <span>{submitting ? "Signing in..." : "Log in to airbnb"}</span>
+            <span>{submitting ? "Signing in..." : "Log in to StayNest"}</span>
             <i className="fa-solid fa-arrow-right text-xs"></i>
           </button>
         </form>
@@ -256,7 +256,7 @@ export default function LoginPage() {
 
         {/* Footer Switcher */}
         <p style={{ textAlign: "center", fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: "24px" }}>
-          Don't have an Airbnb account?{" "}
+          Don't have a StayNest account?{" "}
           <Link
             to={`/signup?redirect=${encodeURIComponent(redirectUrl)}${searchParams.get("mode") ? `&mode=${searchParams.get("mode")}` : ""}`}
             style={{ color: "var(--airbnb-coral)", fontWeight: 700, textDecoration: "none" }}

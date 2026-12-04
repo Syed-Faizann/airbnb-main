@@ -57,7 +57,7 @@ export default function NotFoundPage() {
           </form>
         </div>
 
-        {/* 4 Interactive Airbnb Quick-Nav Cards */}
+        {/* 4 Interactive StayNest Quick-Nav Cards */}
         <div className="not-found-cards-grid">
           <Link to="/home-list" className="not-found-card">
             <div className="not-found-card-icon stays">
@@ -103,7 +103,7 @@ export default function NotFoundPage() {
               <i className="fa-solid fa-house-chimney"></i>
             </div>
             <div className="not-found-card-title">
-              <span>Airbnb Your Home</span>
+              <span>List Your Home</span>
               <i className="fa-solid fa-chevron-right text-xs text-gray-400"></i>
             </div>
             <p className="not-found-card-desc">
@@ -115,7 +115,7 @@ export default function NotFoundPage() {
         {/* Primary Back Home Action */}
         <Link to="/" className="not-found-home-btn">
           <i className="fa-solid fa-house"></i>
-          <span>Return to Airbnb Home</span>
+          <span>Return to StayNest Home</span>
         </Link>
       </div>
     </div>

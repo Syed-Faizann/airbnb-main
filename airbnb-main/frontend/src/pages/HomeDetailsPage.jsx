@@ -506,7 +506,7 @@ export default function HomeDetailsPage() {
                 <div>
                   <h4 className="perk-title">Guest favourite property</h4>
                   <p className="perk-desc">
-                    One of the most loved homes on Airbnb based on traveler ratings, reviews, and reliability.
+                    One of the most loved homes on StayNest based on traveler ratings, reviews, and reliability.
                   </p>
                 </div>
               </div>
@@ -941,7 +941,7 @@ export default function HomeDetailsPage() {
                   <span>${cleaningFee}</span>
                 </div>
                 <div className="pricing-calc-row">
-                  <span>Airbnb service fee</span>
+                  <span>StayNest service fee</span>
                   <span>${serviceFee}</span>
                 </div>
                 <div className="pricing-calc-row total">
@@ -950,7 +950,7 @@ export default function HomeDetailsPage() {
                 </div>
               </div>
 
-              {/* AirCover / Legal Notice */}
+              {/* StayCover / Legal Notice */}
               <div className="booking-aircover-note">
                 <i className="fa-solid fa-shield-halved"></i>
                 <span>Every booking includes free protection from Host cancellations, listing inaccuracies, and check-in issues.</span>
@@ -967,7 +967,7 @@ export default function HomeDetailsPage() {
                 <div className="booking-trust-item">
                   <i className="fa-solid fa-shield-halved text-emerald-600"></i>
                   <div>
-                    <strong>AirCover Protection:</strong> Comprehensive guarantee for every booking.
+                    <strong>StayCover Protection:</strong> Comprehensive guarantee for every booking.
                   </div>
                 </div>
                 <div className="booking-trust-item">

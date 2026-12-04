@@ -86,7 +86,7 @@ app.use("/api", apiRouter);
 // API Status & Health Check Root Route
 app.get("/", (req, res) => {
   res.json({
-    name: "Airbnb REST API Backend",
+    name: "StayNest REST API Backend",
     status: "online",
     endpoints: "/api",
     frontend: FRONTEND_URL

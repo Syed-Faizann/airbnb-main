@@ -10,11 +10,11 @@ export default function Footer() {
       <div className="airbnb-footer-container">
         <div className="footer-left-col">
           <Link to="/" className="footer-brand-logo">
-            <i className="fa-brands fa-airbnb"></i>
-            <span>airbnb</span>
+            <i className="fa-solid fa-house-chimney"></i>
+            <span>staynest</span>
           </Link>
           <div className="footer-copyright-links">
-            <span>© 2026 Airbnb, Inc.</span>
+            <span>© 2026 StayNest, Inc.</span>
             <span>·</span>
             <a href="#">Privacy</a>
             <span>·</span>

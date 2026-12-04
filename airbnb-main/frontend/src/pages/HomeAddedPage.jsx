@@ -92,7 +92,7 @@ export default function HomeAddedPage() {
               <i className="fa-solid fa-shield-halved"></i>
             </div>
             <span>
-              Protected by <strong>AirCover for Hosts</strong> automatically ($3M liability coverage)
+              Protected by <strong>StayCover for Hosts</strong> automatically ($3M liability coverage)
             </span>
           </div>
 

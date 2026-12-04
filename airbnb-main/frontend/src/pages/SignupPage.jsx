@@ -33,7 +33,7 @@ export default function SignupPage() {
     }
 
     if (!terms) {
-      setErrors(["You must agree to the Airbnb Terms of Service"]);
+      setErrors(["You must agree to the StayNest Terms of Service"]);
       return;
     }
 
@@ -86,17 +86,17 @@ export default function SignupPage() {
               boxShadow: "0 4px 14px rgba(255, 56, 92, 0.25)"
             }}
           >
-            <i className="fa-brands fa-airbnb"></i>
+            <i className="fa-solid fa-house-chimney"></i>
           </div>
           <span style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.03em" }}>
-            airbnb
+            staynest
           </span>
         </div>
 
         {/* Header */}
         <div className="auth-header">
           <h1 className="auth-title">Create your account</h1>
-          <p className="auth-subtitle">Join Airbnb to book dream vacations or host your rental flat</p>
+          <p className="auth-subtitle">Join StayNest to book dream vacations or host your rental flat</p>
         </div>
 
         {/* Contextual Notice */}
@@ -279,7 +279,7 @@ export default function SignupPage() {
               style={{ marginTop: "3px" }}
             />
             <label htmlFor="terms" style={{ fontSize: "12px", color: "#717171", lineHeight: 1.4 }}>
-              I agree to the <a href="#" style={{ color: "#FF385C" }}>Airbnb Terms of Service</a>,{" "}
+              I agree to the <a href="#" style={{ color: "#FF385C" }}>StayNest Terms of Service</a>,{" "}
               <a href="#" style={{ color: "#FF385C" }}>Payments Terms</a>, and{" "}
               <a href="#" style={{ color: "#FF385C" }}>Privacy Policy</a>.
             </label>

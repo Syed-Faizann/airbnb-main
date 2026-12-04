@@ -383,7 +383,7 @@ export default function AddEditHomePage() {
     return (
       <AccessRestricted
         title="Listing setup is restricted for Guest accounts"
-        subtitle="You are currently signed in with a Traveler/Guest account. Only verified Host accounts can publish homes and manage property listings on Airbnb."
+        subtitle="You are currently signed in with a Traveler/Guest account. Only verified Host accounts can publish homes and manage property listings on StayNest."
         badge="Access Restricted · Guest Account"
         mode="host"
         primaryText="Explore All Vacation Stays"
@@ -404,19 +404,19 @@ export default function AddEditHomePage() {
 
   return (
     <div className="host-wizard-container">
-      {/* Spacious Elegant Airbnb Header */}
+      {/* Spacious Elegant StayNest Header */}
       <div className="wizard-header-section">
         <div className="wizard-header-badge">
           <span className="wizard-badge-pulse"></span>
-          <span className="wizard-badge-tag">Airbnb Host Portal</span>
+          <span className="wizard-badge-tag">StayNest Host Portal</span>
           <span className="wizard-badge-sep">·</span>
           <span className="wizard-badge-step">{STEP_TITLES[currentStep]}</span>
         </div>
         <h1 className="wizard-header-title">
-          {isEditing ? "Edit your rental listing" : "Airbnb your home — Post your flat"}
+          {isEditing ? "Edit your rental listing" : "List your home — Post your flat"}
         </h1>
         <p className="wizard-header-subtitle">
-          Complete the milestones below to publish your stay. All listings are automatically backed by Airbnb AirCover host protection.
+          Complete the milestones below to publish your stay. All listings are automatically backed by StayNest StayCover host protection.
         </p>
       </div>
 
@@ -514,10 +514,10 @@ export default function AddEditHomePage() {
             </div>
           </div>
 
-          {/* AirCover Trust Note */}
+          {/* StayCover Trust Note */}
           <div className="sidebar-aircover-note">
             <div style={{ fontWeight: 800, display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px", color: "#9F1239" }}>
-              <i className="fa-solid fa-shield-halved" style={{ color: "#E11D48" }}></i> AirCover for Hosts
+              <i className="fa-solid fa-shield-halved" style={{ color: "#E11D48" }}></i> StayCover for Hosts
             </div>
             Top-to-bottom protection. $3M damage protection and $1M liability insurance included.
           </div>
@@ -1057,7 +1057,7 @@ export default function AddEditHomePage() {
                   </div>
 
                   <div className="pricing-calc-row">
-                    <span>Airbnb Host AirCover service fee (3%)</span>
+                    <span>StayNest Host StayCover service fee (3%)</span>
                     <span className="text-rose-500 font-semibold">-${fee.toFixed(2)}</span>
                   </div>
 
@@ -1095,7 +1095,7 @@ export default function AddEditHomePage() {
                   </div>
                   <div className="wizard-checklist-item">
                     <i className="fa-solid fa-check"></i>
-                    <span>Protected by Airbnb AirCover host guarantee</span>
+                    <span>Protected by StayNest StayCover host guarantee</span>
                   </div>
                 </div>
               </div>

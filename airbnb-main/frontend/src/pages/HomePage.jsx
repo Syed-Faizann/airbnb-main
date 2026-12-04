@@ -214,7 +214,7 @@ export default function HomePage() {
       <section className="airbnb-hero-section">
         <div className="airbnb-hero-card">
           <h1 className="airbnb-hero-title">
-            Find your next stay with <span>airbnb</span>
+            Find your next stay with <span>StayNest</span>
           </h1>
           <p className="airbnb-hero-subtitle">
             Discover handpicked flats, designer lofts, and luxury ocean villas across 190+ countries.

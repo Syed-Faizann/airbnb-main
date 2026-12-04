@@ -183,7 +183,7 @@ export default function AdminDashboardPage({ initialTab }) {
     return allBookings.reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
   }, [stats, allBookings]);
 
-  // Airbnb Platform Earnings: 17% commission (14% guest fee + 3% host fee)
+  // StayNest Platform Earnings: 17% commission (14% guest fee + 3% host fee)
   const totalPlatformEarnings = useMemo(() => {
     if (stats?.bookings?.totalPlatformEarnings) return Number(stats.bookings.totalPlatformEarnings);
     return allBookings
@@ -279,12 +279,12 @@ export default function AdminDashboardPage({ initialTab }) {
         <aside className={`admin-sidebar ${mobileMenuOpen ? "open" : ""}`}>
           {/* Logo / Brand Header */}
           <div className="admin-brand-header">
-            <Link to="/" title="Go to Airbnb Homepage" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px", flex: 1, minWidth: 0 }}>
+            <Link to="/" title="Go to StayNest Homepage" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px", flex: 1, minWidth: 0 }}>
               <div className="admin-logo-icon">
-                <i className="fa-brands fa-airbnb"></i>
+                <i className="fa-solid fa-house-chimney"></i>
               </div>
               <div className="admin-brand-text">
-                <span className="brand-title">airbnb</span>
+                <span className="brand-title">staynest</span>
                 <span className="brand-badge">SUPER ADMIN</span>
               </div>
             </Link>
@@ -435,7 +435,7 @@ export default function AdminDashboardPage({ initialTab }) {
                 <i className={`fa-solid ${mobileMenuOpen ? "fa-xmark" : "fa-bars"}`}></i>
               </button>
               <div className="admin-mobile-brand">
-                <span className="brand-title">airbnb</span>
+                <span className="brand-title">staynest</span>
                 <span className="brand-badge">ADMIN</span>
               </div>
             </div>
@@ -469,7 +469,7 @@ export default function AdminDashboardPage({ initialTab }) {
 
             {/* Quick Action Pills & Profile */}
             <div className="admin-top-actions">
-              <Link to="/" className="admin-public-site-btn" title="View Airbnb Public Site">
+              <Link to="/" className="admin-public-site-btn" title="View StayNest Public Site">
                 <i className="fa-solid fa-arrow-up-right-from-square"></i>
                 <span>Live Site</span>
               </Link>
@@ -1023,7 +1023,7 @@ export default function AdminDashboardPage({ initialTab }) {
 
                             <td>
                               <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#059669", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                                <i className="fa-solid fa-shield-halved"></i> AirCover
+                                <i className="fa-solid fa-shield-halved"></i> StayCover
                               </span>
                             </td>
                           </tr>
@@ -1047,7 +1047,7 @@ export default function AdminDashboardPage({ initialTab }) {
                     Platform Revenue & Stripe Connect Ledger
                   </h1>
                   <p style={{ fontSize: "0.88rem", color: "#64748B", margin: 0 }}>
-                    Super Admin audit of Airbnb's 17% commission earnings, 97% host payouts, and verified Stripe transactions.
+                    Super Admin audit of StayNest's 17% commission earnings, 97% host payouts, and verified Stripe transactions.
                   </p>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -1068,13 +1068,13 @@ export default function AdminDashboardPage({ initialTab }) {
               <div className="metrics-grid-four" style={{ marginBottom: "24px" }}>
                 <div className="metric-card-box">
                   <div className="metric-icon-wrap" style={{ background: "#FFF1F2", color: "#E11D48" }}>
-                    <i className="fa-brands fa-airbnb"></i>
+                    <i className="fa-solid fa-house-chimney"></i>
                   </div>
                   <div className="metric-info">
                     <div className="metric-num-val" style={{ color: "#E11D48" }}>
                       +${Math.round(totalPlatformEarnings).toLocaleString()}
                     </div>
-                    <div className="metric-label-txt">Airbnb Earnings (17%)</div>
+                    <div className="metric-label-txt">StayNest Earnings (17%)</div>
                     <div className="metric-sub-note" style={{ color: "#E11D48" }}>
                       <i className="fa-solid fa-arrow-trend-up"></i> 14% Guest Fee + 3% Host Fee
                     </div>
@@ -1130,7 +1130,7 @@ export default function AdminDashboardPage({ initialTab }) {
               {/* Commission Split Architecture Banner */}
               <div className="revenue-split-banner">
                 <div className="revenue-split-steps">
-                  <span style={{ fontWeight: 800, color: "#0F172A" }}>Airbnb Commission Architecture:</span>
+                  <span style={{ fontWeight: 800, color: "#0F172A" }}>StayNest Commission Architecture:</span>
                   <span className="revenue-step-pill base">
                     <i className="fa-solid fa-moon"></i> Base Rate: $300
                   </span>
@@ -1144,7 +1144,7 @@ export default function AdminDashboardPage({ initialTab }) {
                   </span>
                   <span style={{ color: "#94A3B8" }}>|</span>
                   <span className="revenue-step-pill admin">
-                    <i className="fa-brands fa-airbnb"></i> Airbnb Retains $51 (17%)
+                    <i className="fa-solid fa-house-chimney"></i> StayNest Retains $51 (17%)
                   </span>
                 </div>
                 <div style={{ fontSize: "0.78rem", color: "#E11D48", fontWeight: 700, display: "flex", alignItems: "center", gap: "6px" }}>
@@ -1175,7 +1175,7 @@ export default function AdminDashboardPage({ initialTab }) {
                         <th>GUEST</th>
                         <th>GUEST CHARGED</th>
                         <th>HOST DISBURSED</th>
-                        <th>AIRBNB REVENUE</th>
+                        <th>STAYNEST REVENUE</th>
                         <th>PAYMENT METHOD</th>
                         <th>STRIPE PORTAL</th>
                         <th>STATUS</th>

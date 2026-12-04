@@ -41,15 +41,15 @@ export default function Navbar() {
           {/* Logo */}
           <Link to="/" className="airbnb-logo-link">
             <div className="airbnb-logo-icon">
-              <i className="fa-brands fa-airbnb"></i>
+              <i className="fa-solid fa-house-chimney"></i>
             </div>
             <div className="airbnb-logo-text">
-              airbnb
+              staynest
               <span className="airbnb-logo-tag">Stays</span>
             </div>
           </Link>
 
-          {/* Airbnb Iconic Search Pill (Center) */}
+          {/* StayNest Iconic Search Pill (Center) */}
           <Link to="/#explore-stays" className="airbnb-search-pill" aria-label="Search stays">
             {/* Desktop & Tablet Search Segment View */}
             <div className="search-pill-desktop">
@@ -106,7 +106,7 @@ export default function Navbar() {
             ) : !isLoggedIn ? (
               /* Become a Host CTA only for guests who are NOT logged in yet */
               <Link to="/login?redirect=%2Fhost%2FaddHome&mode=host" className="btn-host-switch">
-                <span>Airbnb your home</span>
+                <span>List your home</span>
               </Link>
             ) : (
               /* Guest Links if Logged In as Guest */
@@ -156,7 +156,7 @@ export default function Navbar() {
                 </div>
               </button>
 
-              {/* Dropdown Menu (Clean White Airbnb Card) */}
+              {/* Dropdown Menu (Clean White StayNest Card) */}
               <div id="userMenuDropdown" className={`airbnb-dropdown-menu ${dropdownOpen ? "" : "hidden"}`}>
                 {isLoggedIn && user ? (
                   <>
@@ -348,7 +348,7 @@ export default function Navbar() {
                       <span className="dropdown-menu-item-icon">
                         <i className="fa-solid fa-house"></i>
                       </span>
-                      <span>Airbnb your home</span>
+                      <span>List your home</span>
                     </Link>
                     <Link
                       to="/home-list"

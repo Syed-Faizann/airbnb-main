@@ -13,11 +13,11 @@ function getStripe() {
 }
 
 /**
- * Airbnb Booking Financial Split Logic:
+ * StayNest Booking Financial Split Logic:
  * Nightly price: $100 × 3 nights = $300
  * Guest pays: $300 + 14% service fee ($42) = $342
  * Host receives: $300 − 3% host fee ($9) = $291
- * Airbnb (Super Admin) earns: $42 + $9 = $51 (17% platform commission)
+ * StayNest (Super Admin) earns: $42 + $9 = $51 (17% platform commission)
  */
 function calculateSplit(pricePerNight, nights) {
   const nightlyPrice = Math.max(0, Number(pricePerNight) || 0);
@@ -32,7 +32,7 @@ function calculateSplit(pricePerNight, nights) {
   const hostFee = Math.round(basePrice * 0.03 * 100) / 100;
   // Host payout after 3% fee
   const hostPayout = Math.round((basePrice - hostFee) * 100) / 100;
-  // Airbnb platform earnings (14% guest fee + 3% host fee = 17%)
+  // StayNest platform earnings (14% guest fee + 3% host fee = 17%)
   const platformFee = Math.round((guestFee + hostFee) * 100) / 100;
 
   return {
@@ -101,8 +101,8 @@ async function createCheckoutSession({
             price_data: {
               currency: "usd",
               product_data: {
-                name: "Airbnb Guest Service Fee (14%)",
-                description: "24/7 support & AirCover protection"
+                name: "StayNest Guest Service Fee (14%)",
+                description: "24/7 support & StayCover protection"
               },
               unit_amount: Math.round(split.guestFee * 100) // cents
             },
@@ -133,7 +133,7 @@ async function createCheckoutSession({
       const hostStripeAcc = hostUser && hostUser.stripeAccountId;
       if (hostStripeAcc && hostStripeAcc.startsWith("acct_") && !hostStripeAcc.startsWith("acct_sim_")) {
         sessionParams.payment_intent_data = {
-          application_fee_amount: Math.round(split.platformFee * 100), // Airbnb keeps 17%
+          application_fee_amount: Math.round(split.platformFee * 100), // StayNest keeps 17%
           transfer_data: {
             destination: hostStripeAcc // Host receives base - 3%
           }
